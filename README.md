@@ -10,6 +10,7 @@ An end-to-end Apache Spark data engineering project built with **PySpark** and *
 - [Architecture & Workflow](#architecture--workflow)
 - [Skills Demonstrated](#skills-demonstrated)
 - [Project Structure](#project-structure)
+- [Create the Code Files](#create-the-code-files)
 - [Prerequisites](#prerequisites)
 - [Local Environment Setup](#local-environment-setup)
 - [Git Branching Strategy](#git-branching-strategy)
@@ -19,7 +20,7 @@ An end-to-end Apache Spark data engineering project built with **PySpark** and *
 - [Configuration & Environment Variables](#configuration--environment-variables)
 - [Windows Setup Notes](#windows-setup-notes)
 - [Security & Git Best Practices](#security--git-best-practices)
-- [Future Enhancements](#future-enhancements)
+<!-- - [Future Enhancements](#future-enhancements) -->
 
 ---
 
@@ -58,14 +59,14 @@ Below is a detailed breakdown of every technology, library, and tool used in thi
 | Technology / Tool | Version / Spec | Usage in This Project |
 | :--- | :--- | :--- |
 | **Python** | `3.10` | Core programming language used to write the pipeline entry point (`sbdl_main.py`), reusable utility modules (`lib/`), and automated test suites. Managed inside a dedicated `.venv` virtual environment to isolate project dependencies. |
-| **Apache Spark / PySpark** | `3.5.0` | Distributed data processing engine powering the SBDL pipeline. Used to create and manage environment-specific `SparkSession` instances (`LOCAL`, `QA`, `PROD`) with Hive support disabled/enabled (`.enableHiveSupport()`). |
-| **Apache Log4j (via Py4J)** | Built-in JVM | Structured enterprise logging integrated through PySpark's JVM bridge (`spark._jvm.org.apache.log4j`). Wrapped in a custom Python `log4j` class inside `lib/logger.py` to support `info`, `warn`, `error`, and `debug` log levels. |
+| **Apache Spark / PySpark** | `3.5.0` | Distributed data processing engine powering the SBDL pipeline. Used to create and manage environment-specific `SparkSession` instances (`LOCAL`, `QA`, `PROD`) with Hive support disabled/enabled in conf file of project.(`.enableHiveSupport()`). |
+| **Apache Log4j (via Py4J)** | Built-in JVM | Structured enterprise logging integrated and enabled through PySpark's JVM method/bridge (`spark._jvm.org.apache.log4j`). Wrapped in a custom Python `log4j` class inside `lib/logger.py` to support `info`, `warn`, `error`, and `debug` log levels. |
 | **pytest** | Latest | Automated testing framework used in `test_pytest_sbdl.py`. Uses a `@pytest.fixture(scope='session')` decorator to share a single local `SparkSession` across tests, avoiding repeated Spark startup overhead. |
 | **IntelliJ IDEA** | `2025.x` (Python plugin) | Primary IDE for local development, SDK/virtual environment management, run configuration parameterization (`local 2022-08-22`), and integrated `pytest` execution. |
 | **Jenkins** | CI/CD Server | Automates the continuous integration and deployment pipeline. Handles Git checkout, Python environment provisioning, external JAR installation, automated `pytest` execution, artifact packaging, and remote deployment to Azure VMs. |
 | **Azure Virtual Machines** | Cloud Compute | Target hosting infrastructure for `QA` and `PROD` environments. Configured with Java JDK, Python 3.10, Apache Spark runtime, and required connector JARs to execute `spark-submit` jobs. |
 | **External JARs & Connectors** | Maven / Local JARs | Java libraries (e.g., Kafka, Azure Storage/WASBS/ABFS, JDBC connectors) installed on the Azure VM or passed via `spark-submit --jars` / `--packages` to enable seamless cloud and streaming integrations without missing class errors. |
-| **Git & GitHub** | Version Control | Source code management enforcing a structured branching strategy (`feature/*` → `develop/qa` → `main`), pull request workflows, and `.gitignore` rules to protect secrets and local artifacts. |
+| **Git & GitHub** | Version Control | Source code management enforcing a structured branching strategy (`feature/*` → `develop/qa` → `main`), pull request workflows, and `.gitignore` rules to protect secrets and local artifacts (artifacts meaning any files, outputs, or deliverables created during the planning, building, testing, or deploying of a program). |
 | **Windows PowerShell** | Local OS Shell | Used for managing the local Python 3.10 virtual environment (`py -3.10 -m venv .venv`), activating `.venv`, installing packages via `pip`, and running Git security scans. |
 
 | Component | Version / Tool |
@@ -80,21 +81,13 @@ Below is a detailed breakdown of every technology, library, and tool used in thi
 | **IDE** | IntelliJ IDEA |
 
 ## Skills Demonstrated
-  - PySpark & Big Data Engineering: Building modular, environment-aware Spark applications (LOCAL, QA, PROD), managing SparkSession configurations, enabling Hive support, and bridging Python with JVM-based libraries (Py4J / Log4j).
-  - Software Engineering & Modular Design: Structuring clean Python packages (lib/__init__.py, lib/utils.py, lib/logger.py), isolating dependencies with virtual environments, and debugging scope/naming conflicts (e.g., variable shadowing in log4j).
-  - Automated Testing (TDD / QA): Writing reusable pytest fixtures with session scoping, avoiding circular fixture dependencies, and validating Spark runtime compatibility (3.5.0).
-  - CI/CD & DevOps Automation: Designing Jenkins pipelines for automated checkout, dependency management, JAR provisioning, test execution, and remote deployment.
-  - Cloud Infrastructure (Azure): Deploying and running Spark workloads on Azure Virtual Machines, managing environment variables (JAVA_HOME, SPARK_HOME, PYSPARK_PYTHON, PYSPARK_DRIVER_PYTHON), and configuring runtime JAR dependencies.
-  - Git Workflow & Repository Security: Implementing multi-branch promotion strategies, configuring .gitignore for public repositories, scanning tracked files for leaked secrets, and handling secret management via Jenkins Credentials.
-  - Cross-Platform Troubleshooting: Resolving Windows-specific PySpark issues (missing python3 lookup, path spaces, broken virtualenvs after directory renames, and PowerShell execution policies).
-
-
-
-
-
-
-
-
+  - **PySpark & Big Data Engineering:** Building modular, environment-aware Spark applications (LOCAL, QA, PROD), managing SparkSession configurations, enabling Hive support, and bridging Python with JVM-based libraries (Py4J / Log4j).
+  - **Software Engineering & Modular Design:** Structuring clean Python packages (lib/__init__.py, lib/utils.py, lib/logger.py), isolating dependencies with virtual environments, and debugging scope/naming conflicts (e.g., variable shadowing in log4j).
+  - **Automated Testing (TDD / QA):** Writing reusable pytest fixtures with session scoping, avoiding circular fixture dependencies, and validating Spark runtime compatibility (3.5.0).
+  - **CI/CD & DevOps Automation:** Designing Jenkins pipelines for automated checkout, dependency management, JAR provisioning, test execution, and remote deployment.
+  - **Cloud Infrastructure (Azure):** Deploying and running Spark workloads on Azure Virtual Machines, managing environment variables (JAVA_HOME, SPARK_HOME, PYSPARK_PYTHON, PYSPARK_DRIVER_PYTHON), and configuring runtime JAR dependencies.
+  - **Git Workflow & Repository Security:** Implementing multi-branch promotion strategies, configuring .gitignore for public repositories, scanning tracked files for leaked secrets, and handling secret management via Jenkins Credentials.
+  - **Cross-Platform Troubleshooting:** Resolving Windows-specific PySpark issues (missing python3 lookup, path spaces, broken virtualenvs after directory renames, and PowerShell execution policies).
 ---
 
 ## Project Structure
@@ -106,13 +99,165 @@ sbdl-pyspark-project/
 │   ├── logger.py            # Custom Log4j wrapper class (Py4J JVM bridge)
 │   └── utils.py             # SparkSession builder & environment utilities
 ├── sbdl_main.py             # Main entry point for the SBDL pipeline
+├── log4j.properties         # Log4j configuration referenced by lib/utils.py
 ├── test_pytest_sbdl.py      # Pytest suite with session-scoped Spark fixture
 ├── .gitignore               # Excludes .venv, IDE files, logs, and caches
 └── README.md                # Project documentation
 ```
-
 --
 
+## Create the Code Files
+### 1. `lib/__init__.py`
+Leave this file completely empty. Its presence tells Python to treat lib/ as a package so you can import from lib import utils and from lib.logger import log4j. In Python, __init__.py is a special file placed inside a directory to mark it as a regular Python package and execute initialization code when that package is imported. It tells Python and development tools that a folder contains importable modules, preventing ordinary folders (like one named string) from accidentally shadowing standard library modules. Any code inside __init__.py runs automatically the first time the package is imported, making it useful for loading configurations or defining package-level variables like __version__.
+
+### 2. `lib/utils.py`
+Creates and returns a SparkSession configured for LOCAL (with local[2], loopback host/bind address, Hive support, and Log4j config) or non-local environments (QA / PROD).
+```Python
+from pyspark.sql import SparkSession
+
+
+def get_spark_session(env):
+    """
+    Creates and returns a SparkSession based on the environment.
+    """
+    if env == "LOCAL":
+        return SparkSession.builder \
+            .appName("sbdl-local") \
+            .master("local[2]") \
+            .enableHiveSupport() \
+            .config("spark.driver.host", "127.0.0.1") \
+            .config("spark.driver.bindAddress", "127.0.0.1") \
+            .config("spark.driver.extraJavaOptions", "-Dlog4j.configuration=file:log4j.properties") \
+            .getOrCreate()
+    else:
+        return SparkSession.builder \
+            .enableHiveSupport() \
+            .getOrCreate()
+```
+
+### 3. `lib/logger.py`
+Wraps Apache Log4j from PySpark's JVM bridge (spark._jvm.org.apache.log4j) so Python code can emit structured JVM logs.
+```Python
+class log4j(object):
+    def __init__(self, spark):
+        """
+        :param spark: SparkSession instance
+        """
+        jvm_log4j = spark._jvm.org.apache.log4j
+        self.logger = jvm_log4j.LogManager.getLogger("sbdl")
+
+    def warn(self, message):
+        self.logger.warn(message)
+
+    def info(self, message):
+        self.logger.info(message)
+
+    def error(self, message):
+        self.logger.error(message)
+
+    def debug(self, message):
+        self.logger.debug(message)
+```
+Important: The local variable is named jvm_log4j instead of log4j to prevent variable name shadowing with class log4j.
+
+### 4. `sbdl_main.py`
+Main entry point for the pipeline. Sets PYSPARK_PYTHON and PYSPARK_DRIVER_PYTHON to sys.executable before starting Spark, reads <env> and <load_date> from CLI arguments or project configurations that you passed before running the module, initializes the SparkSession, and logs status using log4j.
+```Python
+import os
+import sys
+
+# Tell PySpark to explicitly use the active virtualenv python.exe
+os.environ["PYSPARK_PYTHON"] = sys.executable
+os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
+
+from lib import utils
+from lib.logger import log4j
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3:
+        print("Usage: sbdl {local,qa,prod} {load date} : Arguments are missing")
+        sys.exit(-1)
+
+    job_run_env = sys.argv[1].upper()
+    load_date = sys.argv[2]
+
+    spark = utils.get_spark_session(job_run_env)
+    logger = log4j(spark)
+
+    logger.info("Finished creating spark session")
+```
+
+### 5. `test_pytest_sbdl.py`
+Pytest suite using a session-scoped fixture to share one SparkSession across tests and verify the installed PySpark version (3.5.0).
+```Python
+import pytest
+
+from lib.utils import get_spark_session
+
+
+@pytest.fixture(scope='session')
+def spark():
+    """
+    Creates a single SparkSession instance for the entire test session.
+    :return: SparkSession
+    """
+    return get_spark_session("LOCAL")
+
+
+def test_blank_test(spark):
+    """
+    Tests the Spark session version.
+    :return: None
+    """
+    print(spark.version)
+    assert spark.version == "3.5.0"
+```
+
+### 6. `.gitignore`
+Prevents committing virtual environments, IDE settings, caches, and runtime artifacts to GitHub.
+```PlainText
+.venv/
+venv/
+__pycache__/
+*.pyc
+.idea/
+logs/
+spark-warehouse/
+metastore_db/
+```
+### 7. `log4j.properties`
+Place this file in the **root** of `sbdl-pyspark-project/` (right next to `sbdl_main.py`) so that `-Dlog4j.configuration=file:log4j.properties` in `lib/utils.py` can locate it.
+
+It keeps noisy Spark/PySpark internal logs at `WARN` level while allowing your custom `sbdl` application logs (from `lib/logger.py`) to print at `INFO` level to the console.
+
+```properties
+# Set root logger level to WARN to reduce Spark verbosity
+log4j.rootCategory=WARN, console
+
+# Console appender configuration
+log4j.appender.console=org.apache.log4j.ConsoleAppender
+log4j.appender.console.target=System.err
+log4j.appender.console.layout=org.apache.log4j.PatternLayout
+log4j.appender.console.layout.ConversionPattern=%d{yy/MM/dd HH:mm:ss} %p %c{1}: %m%n
+
+# Silence noisy Spark/Jetty/Hive/Parquet warnings if desired
+log4j.logger.org.apache.spark.repl.Main=WARN
+log4j.logger.org.sparkproject.jetty=WARN
+log4j.logger.org.apache.spark.repl.SparkIMain$exprTyper=INFO
+log4j.logger.org.apache.spark.repl.SparkILoop$SparkILoopInterpreter=INFO
+log4j.logger.org.apache.parquet=ERROR
+log4j.logger.parquet=ERROR
+log4j.logger.org.apache.hadoop.hive.metastore.RetryingHMSHandler=FATAL
+log4j.logger.org.apache.hadoop.hive.ql.exec.FunctionRegistry=ERROR
+
+# Custom logger for your SBDL application (matches getLogger("sbdl") in lib/logger.py)
+log4j.logger.sbdl=INFO, console
+log4j.additivity.sbdl=false
+```
+
+Note: Setting log4j.additivity.sbdl=false prevents your sbdl log messages from printing twice (once from the sbdl logger and once from the root logger).
+
+--
 ## Prerequisites
 ### **Local Development**
 - Python 3.10 installed on your machine
@@ -129,6 +274,7 @@ sbdl-pyspark-project/
   - Network/firewall rules allowing Jenkins to connect and push build artifacts
   - Required JARs & Connectors (e.g., Kafka, Azure Storage/WASBS/ABFS, JDBC drivers) available via Maven coordinates (--packages) or installed in Spark's jars/ directory on the Azure VM
 - Jenkins server with Git and Pipeline plugins configured
+
 --
 ## Local Environment Setup
 **1. Clone the repository:**
@@ -190,7 +336,6 @@ Deployments are automated via Jenkins Pipelines targeting Azure Virtual Machines
   - Deploy to Azure VM: Transfers the packaged application (sbdl_main.py, lib/, and environment-specific configs) to the target Azure Virtual Machine.
   - Job Execution: Triggers the SBDL pipeline on the Azure VM with the appropriate environment (qa or prod) and load date.
 
-
 ### Example Execution on Azure VM (spark-submit):
 ```Bash
 
@@ -199,6 +344,7 @@ spark-submit \
   --jars /path/to/jars/* \
   sbdl_main.py Local 2022-08-22
 ```
+
 ### Running the Application
 Run sbdl_main.py with two required arguments: <env> and <load_date>.
 ```Bash python sbdl_main.py <env> <load_date>```
@@ -247,5 +393,3 @@ This is a public repository. Never commit sensitive or local files, including:
   - Local virtual environments (.venv/, venv/), IDE folders (.idea/), caches (__pycache__/), or runtime artifacts (logs/, spark-warehouse/, metastore_db/)
 
 Use Jenkins Credentials for storing Azure VM SSH keys and environment secrets, and commit placeholder config templates (e.g., sbdl.conf.template) while keeping actual config files in .gitignore
-
-
